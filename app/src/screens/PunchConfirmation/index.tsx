@@ -9,15 +9,22 @@ import {
 } from 'react-native';
 
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+
 import { RootStackParamList } from '../../types/navigation.types';
 import { employeesMock } from '../../data/employees.mock';
 import { colors } from '../../theme/colors';
+
 import {
   getEmployeePunches,
-  getLocalDateKey,
+} from '../../services/punchService';
+
+import {
   PUNCH_ORDER,
   punchLabels,
-} from '../../services/punchService';
+} from '../../utils/punchUtils';
+
+import { getLocalDateKey } from '../../utils/dateUtils';
+
 import { Punch } from '../../types/punch.types';
 import { styles } from './styles';
 
@@ -72,7 +79,10 @@ export default function PunchConfirmation({
   if (loading) {
     return (
       <View style={styles.container}>
-        <ActivityIndicator size="large" color={colors.primary} />
+        <ActivityIndicator
+          size="large"
+          color={colors.primary}
+        />
         <Text>Carregando marcações...</Text>
       </View>
     );
@@ -131,7 +141,9 @@ export default function PunchConfirmation({
             fontSize: 16,
           }}
         >
-          {nextPunch ? 'Continuar para a foto' : 'Marcações concluídas'}
+          {nextPunch
+            ? 'Continuar para a foto'
+            : 'Marcações concluídas'}
         </Text>
       </Pressable>
     </View>

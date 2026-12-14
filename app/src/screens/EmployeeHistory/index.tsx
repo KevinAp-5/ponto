@@ -20,10 +20,17 @@ import { Punch, PunchType } from '../../types/punch.types';
 
 import {
   getPunches,
-  PUNCH_ORDER,
-  punchLabels,
 } from '../../services/punchService';
 
+import {
+  PUNCH_ORDER,
+  punchLabels,
+} from '../../utils/punchUtils';
+
+import {
+  formatDate,
+  formatTime,
+} from '../../utils/dateUtils';
 import { colors } from '../../theme/colors';
 
 type Props = NativeStackScreenProps<

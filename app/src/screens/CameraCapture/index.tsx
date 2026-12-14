@@ -21,11 +21,17 @@ import { RootStackParamList } from '../../types/navigation.types';
 import { employeesMock } from '../../data/employees.mock';
 import {
   getEmployeePunches,
-  getLocalDateKey,
-  PUNCH_ORDER,
-  punchLabels,
   registerPunch,
 } from '../../services/punchService';
+
+import {
+  PUNCH_ORDER,
+  punchLabels,
+} from '../../utils/punchUtils';
+
+import {
+  getLocalDateKey,
+} from '../../utils/dateUtils';
 import { colors } from '../../theme/colors';
 import { PunchType } from '../../types/punch.types';
 
@@ -133,7 +139,7 @@ export default function CameraCapture({
             onPress: () => {
               navigation.reset({
                 index: 0,
-                routes: [{ name: 'Home' }],
+                routes: [{ name: 'EmployeeSelection' }],
               });
             },
           },

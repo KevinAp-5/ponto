@@ -1,0 +1,16 @@
+{"_e":"root:init","_t":1797341728818,"format":"v0-jsonl","version":"57.0.35"}
+{"_e":"env:mode","_t":1797341728820,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1797341728823,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1797341729354,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../..\\..\\app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1797341730148,"serverRoot":"../..\\..","projectRoot":"../..\\..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"expo:dev-tools-plugin:load","_t":1797341730655,"plugins":[]}
+{"_e":"metro:instantiate","_t":1797341736225,"atlas":false,"workers":8,"host":"::","port":8081}
+{"_e":"env:mode","_t":1797341741424,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"root:init","_t":1797341918141,"format":"v0-jsonl","version":"57.0.35"}
+{"_e":"env:mode","_t":1797341918142,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1797341918144,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1797341918503,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../..\\..\\app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1797341919033,"serverRoot":"../..\\..","projectRoot":"../..\\..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"expo:dev-tools-plugin:load","_t":1797341919310,"plugins":[]}
+{"_e":"metro:instantiate","_t":1797341922018,"atlas":false,"workers":8,"host":"::","port":8081}
+{"_e":"metro:client_log","_t":1797341925402,"level":"error","data":["Project is incompatible with this version of Expo Go\n\n• The installed version of Expo Go is for SDK 58.\n• The project you opened uses SDK 57.\n\nHow to fix this error\nEither upgrade this project to SDK 58 or install an older version of Expo Go that is compatible with your project.\n\nLearn how to upgrade to SDK 58. (https://docs.expo.dev/workflow/upgrading-expo-sdk-walkthrough/)\n\nLearn how to install Expo Go for SDK 57 (https://expo.dev/go?sdkVersion=57&platform=android&device=true)."]}

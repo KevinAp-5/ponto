@@ -9,7 +9,7 @@ import {
   Alert,
 } from 'react-native';
 
-import {
+import {  
   CameraView,
   useCameraPermissions,
 } from 'expo-camera';
@@ -25,7 +25,7 @@ import {
 } from '../../services/punchService';
 
 import {
-  PUNCH_ORDER,
+  getNextPunch,
   punchLabels,
 } from '../../utils/punchUtils';
 
@@ -67,7 +67,7 @@ export default function CameraCapture({
           getLocalDateKey(),
         );
 
-        setNextPunch(PUNCH_ORDER[punches.length] ?? null);
+        setNextPunch(getNextPunch(punches));
       } catch {
         Alert.alert(
           'Erro',
@@ -106,6 +106,10 @@ export default function CameraCapture({
 
     try {
       setSaving(true);
+
+      // if (!FileSystem.documentDirectory) {
+      //   throw new Error('Diretório de armazenamento indisponível.');
+      // }
 
       const directory = `${FileSystem.documentDirectory}punch-photos/`;
 

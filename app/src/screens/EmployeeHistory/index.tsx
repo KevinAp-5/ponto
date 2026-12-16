@@ -31,6 +31,7 @@ import {
   formatDate,
   formatTime,
 } from '../../utils/dateUtils';
+
 import { colors } from '../../theme/colors';
 
 type Props = NativeStackScreenProps<
@@ -104,23 +105,6 @@ export default function EmployeeHistory({
       loadHistory();
     }, [employeeId]),
   );
-
-  function formatDate(date: string) {
-    const [year, month, day] = date.split('-');
-
-    return new Date(
-      Number(year),
-      Number(month) - 1,
-      Number(day),
-    ).toLocaleDateString('pt-BR');
-  }
-
-  function formatTime(timestamp: string) {
-    return new Date(timestamp).toLocaleTimeString('pt-BR', {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  }
 
   function renderPunch(
     type: PunchType,

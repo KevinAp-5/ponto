@@ -1,7 +1,9 @@
-package com.glad.api.employees.internal;
+package com.glad.api.employees.internal.domain;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
+
+import com.glad.api.posts.internal.domain.Post;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

@@ -5,9 +5,14 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
+import com.glad.api.employees.internal.application.exception.EmployeeNotFoundException;
+import com.glad.api.employees.internal.application.exception.PostNotFoundException;
+import com.glad.api.employees.internal.application.exception.RegistrationNumberAlreadyExistsException;
 import com.glad.api.employees.internal.domain.Employee;
 import com.glad.api.employees.internal.infrasctructure.EmployeeRepository;
 import com.glad.api.employees.internal.web.CreateEmployeeRequest;
+import com.glad.api.employees.internal.web.UpdateEmployeeRequest;
+import com.glad.api.posts.PostLookup;
 
 import lombok.RequiredArgsConstructor;
 
@@ -16,34 +21,62 @@ import lombok.RequiredArgsConstructor;
 public class EmployeeService {
 
     private final EmployeeRepository employeeRepository;
+    private final PostLookup postLookup;
 
-    public Employee create(CreateEmployeeRequest employee) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'create'");
+    public Employee create(CreateEmployeeRequest request) {
+        validatePost(request.postId());
+        ensureRegistrationNumberIsAvailable(request.registrationNumber());
+
+        Employee employee = new Employee(
+                request.name(),
+                request.registrationNumber(),
+                request.position(),
+                request.postId());
+
+        return employeeRepository.save(employee);
     }
 
-    public Employee findByid(UUID id) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'findByid'");
+    public Employee findById(UUID id) {
+        return employeeRepository.findById(id)
+                .orElseThrow(() -> new EmployeeNotFoundException(id));
     }
 
     public Employee findByRegistrationNumber(String registrationNumber) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'findByRegistrationNumber'");
+        return employeeRepository.findByRegistrationNumber(registrationNumber)
+                .orElseThrow(() -> new EmployeeNotFoundException(registrationNumber));
     }
 
     public List<Employee> findAllByPost(UUID postId) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'findAllByPost'");
+        validatePost(postId);
+        return employeeRepository.findAllByPostId(postId);
     }
 
-    public Employee update(UUID id, Employee employee) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'update'");
+    public Employee update(UUID id, UpdateEmployeeRequest request) {
+        Employee employee = findById(id);
+        validatePost(request.postId());
+
+        employee.setName(request.name());
+        employee.setPosition(request.position());
+        employee.changePost(request.postId());
+
+        return employeeRepository.save(employee);
     }
 
     public void deactivate(UUID id) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'deactivate'");
+        Employee employee = findById(id);
+        employee.setActive(false);
+        employeeRepository.save(employee);
+    }
+
+    private void validatePost(UUID postId) {
+        if (!postLookup.existsById(postId)) {
+            throw new PostNotFoundException(postId);
+        }
+    }
+
+    private void ensureRegistrationNumberIsAvailable(String registrationNumber) {
+        if (employeeRepository.existsByRegistrationNumber(registrationNumber)) {
+            throw new RegistrationNumberAlreadyExistsException(registrationNumber);
+        }
     }
 }

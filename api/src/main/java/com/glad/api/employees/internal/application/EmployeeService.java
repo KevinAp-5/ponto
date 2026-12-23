@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.glad.api.employees.internal.application.exception.EmployeeNotFoundException;
 import com.glad.api.employees.internal.application.exception.PostNotFoundException;
@@ -18,11 +19,13 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class EmployeeService {
 
     private final EmployeeRepository employeeRepository;
     private final PostLookup postLookup;
 
+    @Transactional
     public Employee create(CreateEmployeeRequest request) {
         validatePost(request.postId());
         ensureRegistrationNumberIsAvailable(request.registrationNumber());
@@ -51,6 +54,7 @@ public class EmployeeService {
         return employeeRepository.findAllByPostId(postId);
     }
 
+    @Transactional
     public Employee update(UUID id, UpdateEmployeeRequest request) {
         Employee employee = findById(id);
         validatePost(request.postId());
@@ -62,6 +66,7 @@ public class EmployeeService {
         return employeeRepository.save(employee);
     }
 
+    @Transactional
     public void deactivate(UUID id) {
         Employee employee = findById(id);
         employee.setActive(false);

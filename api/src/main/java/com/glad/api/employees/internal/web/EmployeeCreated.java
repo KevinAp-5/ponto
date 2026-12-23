@@ -1,5 +1,7 @@
 package com.glad.api.employees.internal.web;
 
-public record EmployeeCreated() {
+import java.util.UUID;
+
+public record EmployeeCreated(UUID id) {
 
 }

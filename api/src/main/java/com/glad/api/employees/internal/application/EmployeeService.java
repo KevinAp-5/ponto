@@ -6,13 +6,15 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.glad.api.employees.internal.application.command.CreateEmployeeCommand;
+import com.glad.api.employees.internal.application.command.UpdateEmployeeCommand;
 import com.glad.api.employees.internal.application.exception.EmployeeNotFoundException;
 import com.glad.api.employees.internal.application.exception.PostNotFoundException;
 import com.glad.api.employees.internal.application.exception.RegistrationNumberAlreadyExistsException;
+import com.glad.api.employees.internal.application.result.EmployeeCreatedResult;
+import com.glad.api.employees.internal.application.result.UpdateEmployeeResult;
 import com.glad.api.employees.internal.domain.Employee;
 import com.glad.api.employees.internal.infrasctructure.EmployeeRepository;
-import com.glad.api.employees.internal.web.CreateEmployeeRequest;
-import com.glad.api.employees.internal.web.UpdateEmployeeRequest;
 import com.glad.api.posts.PostLookup;
 
 import lombok.RequiredArgsConstructor;
@@ -26,7 +28,7 @@ public class EmployeeService {
     private final PostLookup postLookup;
 
     @Transactional
-    public Employee create(CreateEmployeeRequest request) {
+    public EmployeeCreatedResult create(CreateEmployeeCommand request) {
         validatePost(request.postId());
         ensureRegistrationNumberIsAvailable(request.registrationNumber());
 
@@ -36,7 +38,8 @@ public class EmployeeService {
                 request.position(),
                 request.postId());
 
-        return employeeRepository.save(employee);
+        return new EmployeeCreatedResult(employeeRepository.save(employee).getId());
+
     }
 
     public Employee findById(UUID id) {
@@ -55,15 +58,16 @@ public class EmployeeService {
     }
 
     @Transactional
-    public Employee update(UUID id, UpdateEmployeeRequest request) {
+    public UpdateEmployeeResult update(UUID id, UpdateEmployeeCommand command) {
         Employee employee = findById(id);
-        validatePost(request.postId());
+        validatePost(command.postId());
 
-        employee.setName(request.name());
-        employee.setPosition(request.position());
-        employee.changePost(request.postId());
+        employee.setName(command.name());
+        employee.setPosition(command.position());
+        employee.changePost(command.postId());
 
-        return employeeRepository.save(employee);
+        Employee employeeSave = employeeRepository.save(employee);
+        return new UpdateEmployeeResult(employeeSave.getName(), employeeSave.getPosition(), employeeSave.getPostId());
     }
 
     @Transactional

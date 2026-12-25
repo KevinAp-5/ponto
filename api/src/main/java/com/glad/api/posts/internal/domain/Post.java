@@ -1,21 +1,71 @@
 package com.glad.api.posts.internal.domain;
 
+import java.time.Instant;
 import java.util.UUID;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-
-@Entity
 public class Post {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "id", columnDefinition = "uuid", updatable = false, nullable = false)
-    private UUID id;
+    private final UUID id;
 
-    @Column(updatable = true)
     private String name;
+
+    private String location;
+
+    private boolean active;
+
+    private final Instant createdAt;
+
+    private Instant updatedAt;
+
+    private Post(
+            UUID id,
+            String name,
+            String location,
+            Instant createdAt,
+            Instant updatedAt
+        ) {
+        this.id = UUID.randomUUID();
+        this.name = name;
+        this.location = location;
+        this.active = true;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public static Post create(UUID id, String name, String location) {
+        return new Post(id, name, location, Instant.now(), Instant.now());
+    }
+
+    public static Post restore (UUID id, String name, String location, Instant createdAt, Instant updatedAt) {
+        return new Post(id, name, location, createdAt, updatedAt);
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void deactivate(Instant now) {
+        this.active = false;
+        this.updatedAt = now;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
 }

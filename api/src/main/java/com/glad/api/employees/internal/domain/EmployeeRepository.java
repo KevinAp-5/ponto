@@ -19,4 +19,6 @@ public interface EmployeeRepository {
     List<Employee> findAllByPostIdAndActiveTrue(UUID postId);
 
     boolean existsByRegistrationNumber(String registrationNumber);
+
+    Employee saveAndFlush(Employee employee);
 }

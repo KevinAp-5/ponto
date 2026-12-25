@@ -59,4 +59,10 @@ public class EmployeeRepositoryAdapter implements EmployeeRepository {
     public boolean existsByRegistrationNumber(String registrationNumber) {
         return jpaRepository.existsByRegistrationNumber(registrationNumber);
     }
+
+    @Override
+    public Employee saveAndFlush(Employee employee) {
+        EmployeeJpaEntity entity = jpaRepository.saveAndFlush(EmployeeJpaMapper.toEntity(employee));
+        return EmployeeJpaMapper.toDomain(entity);
+    }
 }

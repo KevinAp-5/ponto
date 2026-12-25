@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,7 +44,12 @@ public class EmployeeService {
                 request.postId(),
                 Instant.now());
 
-        return new EmployeeCreatedResult(employeeRepository.save(employee).getId());
+        try {
+            Employee employeeSaved = employeeRepository.saveAndFlush(employee);
+            return new EmployeeCreatedResult(employeeSaved.getId());
+        } catch (DataIntegrityViolationException e) {
+            throw new RegistrationNumberAlreadyExistsException(request.registrationNumber());
+        }
 
     }
 

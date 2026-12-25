@@ -1,5 +1,6 @@
 package com.glad.api.employees.internal.application;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -17,7 +18,7 @@ import com.glad.api.employees.internal.application.result.EmployeeCreatedResult;
 import com.glad.api.employees.internal.application.result.EmployeeResult;
 import com.glad.api.employees.internal.application.result.UpdateEmployeeResult;
 import com.glad.api.employees.internal.domain.Employee;
-import com.glad.api.employees.internal.infrasctructure.EmployeeRepository;
+import com.glad.api.employees.internal.domain.EmployeeRepository;
 import com.glad.api.posts.PostLookup;
 
 import lombok.RequiredArgsConstructor;
@@ -35,11 +36,12 @@ public class EmployeeService {
         validatePost(request.postId());
         ensureRegistrationNumberIsAvailable(request.registrationNumber());
 
-        Employee employee = new Employee(
+        Employee employee = Employee.create(
                 request.name(),
                 request.registrationNumber(),
                 request.position(),
-                request.postId());
+                request.postId(),
+                Instant.now());
 
         return new EmployeeCreatedResult(employeeRepository.save(employee).getId());
 
@@ -67,9 +69,10 @@ public class EmployeeService {
         Employee employee = findByIdInternal(id);
         validatePost(command.postId());
 
-        employee.rename(command.name());
-        employee.changePosition(command.position());
-        employee.changePost(command.postId());
+        Instant now = Instant.now();
+        employee.rename(command.name(), now);
+        employee.changePosition(command.position(), now);
+        employee.changePost(command.postId(), now);
 
         Employee employeeSave = employeeRepository.save(employee);
         return new UpdateEmployeeResult(employeeSave.getName(), employeeSave.getPosition(), employeeSave.getPostId());
@@ -78,7 +81,7 @@ public class EmployeeService {
     @Transactional
     public void deactivate(UUID id) {
         Employee employee = findByIdInternal(id);
-        employee.setActive(false);
+        employee.deactivate(Instant.now());
         employeeRepository.save(employee);
     }
 

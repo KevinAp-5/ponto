@@ -1,92 +1,129 @@
 package com.glad.api.employees.internal.domain;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.UUID;
-
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
-import jakarta.persistence.Table;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.Setter;
-
-@Entity
-@Table(name = "employees")
-@Getter
 
 public class Employee {
 
-    protected Employee() {}
+    private final UUID id;
+    private final String registrationNumber;
 
-    public Employee (String name, String registrationNumber, String position, UUID postId) {
+    private String name;
+    private String position;
+    private UUID postId;
+    private boolean active;
+
+    private final Instant createdAt;
+    private Instant updatedAt;
+
+    private Employee(
+            UUID id,
+            String name,
+            String registrationNumber,
+            String position,
+            UUID postId,
+            boolean active,
+            Instant createdAt,
+            Instant updatedAt) {
+
+        this.id = id;
         this.name = name;
         this.registrationNumber = registrationNumber;
         this.position = position;
         this.postId = postId;
+        this.active = active;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
     }
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "id", columnDefinition = "uuid", updatable = false, nullable = false)
-    @Setter(AccessLevel.NONE)
-    private UUID id;
+    public static Employee create(
+            String name,
+            String registrationNumber,
+            String position,
+            UUID postId,
+            Instant now) {
 
-    @Column(name = "name", nullable = false, updatable = true)
-    private String name;
+        return new Employee(
+                UUID.randomUUID(),
+                name,
+                registrationNumber,
+                position,
+                postId,
+                true,
+                now,
+                now);
+    }
 
-    @Column(name = "registration_number", nullable = false, updatable = false, unique = true)
-    @Setter(AccessLevel.NONE)
-    private String registrationNumber;
+    public static Employee restore(
+            UUID id,
+            String name,
+            String registrationNumber,
+            String position,
+            UUID postId,
+            boolean active,
+            Instant createdAt,
+            Instant updatedAt) {
 
-    @Column(name = "position", nullable = true, updatable = true)
-    private String position;
+        return new Employee(
+                id,
+                name,
+                registrationNumber,
+                position,
+                postId,
+                active,
+                createdAt,
+                updatedAt);
+    }
 
-    @Column(nullable = false, updatable = true)
-    private boolean active = true;
-
-    @Column(name = "post_id", nullable = false)
-    private UUID postId;
-
-    @Column(name = "created_at", nullable = false)
-    @Setter(AccessLevel.NONE)
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    @Setter(AccessLevel.NONE)
-    private LocalDateTime updatedAt;
-
-    @PrePersist
-    void prePersist() {
-        LocalDateTime now = LocalDateTime.now();
-        this.createdAt = now;
+    public void rename(String name, Instant now) {
+        this.name = name;
         this.updatedAt = now;
     }
 
-    @PreUpdate
-    void preUpdate() {
-        this.updatedAt = LocalDateTime.now();
-    }
-
-    public void rename(@NotBlank @NotNull String name) {
-        this.name = name;
-    }
-
-    public void changePosition(@NotBlank @NotNull String position) {
+    public void changePosition(String position, Instant now) {
         this.position = position;
+        this.updatedAt = now;
     }
 
-    public void setActive(boolean active) {
-        this.active = active;
-    }
-
-    public void changePost(UUID postId) {
+    public void changePost(UUID postId, Instant now) {
         this.postId = postId;
+        this.updatedAt = now;
+    }
+
+    public void deactivate(Instant now) {
+        this.active = false;
+        this.updatedAt = now;
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getRegistrationNumber() {
+        return registrationNumber;
+    }
+
+    public String getPosition() {
+        return position;
+    }
+
+    public UUID getPostId() {
+        return postId;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
     }
 }

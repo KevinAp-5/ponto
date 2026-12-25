@@ -1,20 +1,22 @@
-package com.glad.api.employees.internal.infrasctructure;
+package com.glad.api.employees.internal.domain;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
+public interface EmployeeRepository {
 
-import com.glad.api.employees.internal.domain.Employee;
+    Employee save(Employee employee);
 
-@Repository
-public interface EmployeeRepository extends JpaRepository<Employee, UUID>{
+    Optional<Employee> findById(UUID id);
 
     Optional<Employee> findByRegistrationNumber(String registrationNumber);
+
     List<Employee> findAllByPostId(UUID postId);
+
     List<Employee> findAllByActiveTrue();
+
     List<Employee> findAllByPostIdAndActiveTrue(UUID postId);
+
     boolean existsByRegistrationNumber(String registrationNumber);
 }

@@ -11,6 +11,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
@@ -72,11 +74,11 @@ public class Employee {
         this.updatedAt = LocalDateTime.now();
     }
 
-    public void setName(String name) {
+    public void rename(@NotBlank @NotNull String name) {
         this.name = name;
     }
 
-    public void setPosition(String position) {
+    public void changePosition(@NotBlank @NotNull String position) {
         this.position = position;
     }
 

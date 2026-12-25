@@ -18,7 +18,13 @@ import com.glad.api.employees.internal.application.EmployeeService;
 import com.glad.api.employees.internal.application.command.CreateEmployeeCommand;
 import com.glad.api.employees.internal.application.command.UpdateEmployeeCommand;
 import com.glad.api.employees.internal.application.result.EmployeeCreatedResult;
+import com.glad.api.employees.internal.application.result.EmployeeResult;
 import com.glad.api.employees.internal.application.result.UpdateEmployeeResult;
+import com.glad.api.employees.internal.web.dto.CreateEmployeeRequest;
+import com.glad.api.employees.internal.web.dto.EmployeeCreated;
+import com.glad.api.employees.internal.web.dto.EmployeeResponse;
+import com.glad.api.employees.internal.web.dto.UpdateEmployeeRequest;
+import com.glad.api.employees.internal.web.dto.UpdateEmployeeResponse;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -41,33 +47,39 @@ public class EmployeeController {
 
     @GetMapping("/{id}")
     public ResponseEntity<EmployeeResponse> findById(@PathVariable UUID id) {
-        return ResponseEntity.ok(EmployeeResponse.from(employeeService.findById(id)));
+        EmployeeResult result = employeeService.findById(id);
+        return ResponseEntity.ok(toEmployeeResponse(result));
     }
 
     @GetMapping("/registration/{registrationNumber}")
     public ResponseEntity<EmployeeResponse> findByRegistrationNumber(
             @PathVariable String registrationNumber) {
-        return ResponseEntity.ok(
-                EmployeeResponse.from(employeeService.findByRegistrationNumber(registrationNumber)));
+        EmployeeResult result = employeeService.findByRegistrationNumber(registrationNumber);
+        return ResponseEntity.ok(toEmployeeResponse(result));
     }
 
     @GetMapping("/post/{postId}")
     public ResponseEntity<List<EmployeeResponse>> findAllByPost(@PathVariable UUID postId) {
-        List<EmployeeResponse> employees = employeeService.findAllByPost(postId)
-                .stream()
-                .map(EmployeeResponse::from)
-                .toList();  
+        List<EmployeeResult> employeeResults = employeeService.findAllByPost(postId);
+        List<EmployeeResponse> employees = employeeResults.stream()
+                .map(EmployeeController::toEmployeeResponse)
+                .toList();
 
         return ResponseEntity.ok(employees);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<EmployeeResponse> update(
-            @PathVariable UUID id,
-            @RequestBody @Valid UpdateEmployeeRequest request) {
+    public ResponseEntity<UpdateEmployeeResponse> update(@PathVariable UUID id,
+        @RequestBody @Valid UpdateEmployeeRequest request) {
+        
         UpdateEmployeeCommand command = toUpdateEmployeeCommand(request);
         UpdateEmployeeResult result = employeeService.update(id, command);
-        return ResponseEntity.ok(EmployeeResponse.from(result));
+        UpdateEmployeeResponse response = new UpdateEmployeeResponse(
+                result.name(),
+                result.position(),
+                result.postId()
+        );
+        return ResponseEntity.ok(response);
     }
 
     @PatchMapping("/{id}/deactivate")
@@ -90,6 +102,17 @@ public class EmployeeController {
                 request.name(),
                 request.position(),
                 request.postId()
+        );
+    }
+
+    private static EmployeeResponse toEmployeeResponse(EmployeeResult result) {
+        return new EmployeeResponse(
+                result.id(),
+                result.name(),
+                result.registrationNumber(),
+                result.position(),
+                result.active(),
+                result.postId()
         );
     }
 }

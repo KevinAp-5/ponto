@@ -2,6 +2,7 @@ package com.glad.api.employees.internal.application;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,7 +12,9 @@ import com.glad.api.employees.internal.application.command.UpdateEmployeeCommand
 import com.glad.api.employees.internal.application.exception.EmployeeNotFoundException;
 import com.glad.api.employees.internal.application.exception.PostNotFoundException;
 import com.glad.api.employees.internal.application.exception.RegistrationNumberAlreadyExistsException;
+import com.glad.api.employees.internal.application.mapper.ResultMapper;
 import com.glad.api.employees.internal.application.result.EmployeeCreatedResult;
+import com.glad.api.employees.internal.application.result.EmployeeResult;
 import com.glad.api.employees.internal.application.result.UpdateEmployeeResult;
 import com.glad.api.employees.internal.domain.Employee;
 import com.glad.api.employees.internal.infrasctructure.EmployeeRepository;
@@ -42,28 +45,30 @@ public class EmployeeService {
 
     }
 
-    public Employee findById(UUID id) {
-        return employeeRepository.findById(id)
-                .orElseThrow(() -> new EmployeeNotFoundException(id));
+    public EmployeeResult findById(UUID id) {
+        return ResultMapper.employeeToEmployeeResult(employeeRepository.findById(id)
+                .orElseThrow(() -> new EmployeeNotFoundException(id)));
     }
 
-    public Employee findByRegistrationNumber(String registrationNumber) {
-        return employeeRepository.findByRegistrationNumber(registrationNumber)
-                .orElseThrow(() -> new EmployeeNotFoundException(registrationNumber));
+    public EmployeeResult findByRegistrationNumber(String registrationNumber) {
+        return ResultMapper.employeeToEmployeeResult(employeeRepository.findByRegistrationNumber(registrationNumber)
+                .orElseThrow(() -> new EmployeeNotFoundException(registrationNumber)));
     }
 
-    public List<Employee> findAllByPost(UUID postId) {
+    public List<EmployeeResult> findAllByPost(UUID postId) {
         validatePost(postId);
-        return employeeRepository.findAllByPostId(postId);
+        return employeeRepository.findAllByPostId(postId).stream()
+                .map(ResultMapper::employeeToEmployeeResult)
+                .collect(Collectors.toList());
     }
 
     @Transactional
     public UpdateEmployeeResult update(UUID id, UpdateEmployeeCommand command) {
-        Employee employee = findById(id);
+        Employee employee = findByIdInternal(id);
         validatePost(command.postId());
 
-        employee.setName(command.name());
-        employee.setPosition(command.position());
+        employee.rename(command.name());
+        employee.changePosition(command.position());
         employee.changePost(command.postId());
 
         Employee employeeSave = employeeRepository.save(employee);
@@ -72,7 +77,7 @@ public class EmployeeService {
 
     @Transactional
     public void deactivate(UUID id) {
-        Employee employee = findById(id);
+        Employee employee = findByIdInternal(id);
         employee.setActive(false);
         employeeRepository.save(employee);
     }
@@ -87,5 +92,10 @@ public class EmployeeService {
         if (employeeRepository.existsByRegistrationNumber(registrationNumber)) {
             throw new RegistrationNumberAlreadyExistsException(registrationNumber);
         }
+    }
+
+    private Employee findByIdInternal(UUID id) {
+        return employeeRepository.findById(id)
+                .orElseThrow(() -> new EmployeeNotFoundException(id));
     }
 }

@@ -10,23 +10,29 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 
+import com.glad.api.employees.internal.application.command.CreateEmployeeCommand;
+import com.glad.api.employees.internal.application.command.UpdateEmployeeCommand;
 import com.glad.api.employees.internal.application.exception.EmployeeNotFoundException;
 import com.glad.api.employees.internal.application.exception.PostNotFoundException;
 import com.glad.api.employees.internal.application.exception.RegistrationNumberAlreadyExistsException;
+import com.glad.api.employees.internal.application.result.EmployeeCreatedResult;
+import com.glad.api.employees.internal.application.result.EmployeeResult;
+import com.glad.api.employees.internal.application.result.UpdateEmployeeResult;
 import com.glad.api.employees.internal.domain.Employee;
-import com.glad.api.employees.internal.infrasctructure.EmployeeRepository;
-import com.glad.api.employees.internal.web.CreateEmployeeRequest;
-import com.glad.api.employees.internal.web.UpdateEmployeeRequest;
+import com.glad.api.employees.internal.domain.EmployeeRepository;
 import com.glad.api.posts.PostLookup;
 
 @ExtendWith(MockitoExtension.class)
@@ -44,7 +50,7 @@ class EmployeeServiceTest {
     @Test
     void createSavesEmployeeForExistingPost() {
         UUID postId = UUID.randomUUID();
-        CreateEmployeeRequest request = new CreateEmployeeRequest(
+        CreateEmployeeCommand command = new CreateEmployeeCommand(
                 "Ana",
                 "123",
                 "Developer",
@@ -52,20 +58,65 @@ class EmployeeServiceTest {
 
         when(postLookup.existsById(postId)).thenReturn(true);
         when(employeeRepository.existsByRegistrationNumber("123")).thenReturn(false);
-        when(employeeRepository.save(any(Employee.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(employeeRepository.saveAndFlush(any(Employee.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
 
-        Employee employee = employeeService.create(request);
+        EmployeeCreatedResult result = employeeService.create(command);
 
-        assertEquals("Ana", employee.getName());
-        assertEquals("123", employee.getRegistrationNumber());
-        assertEquals(postId, employee.getPostId());
-        verify(employeeRepository).save(employee);
+        ArgumentCaptor<Employee> employeeCaptor = ArgumentCaptor.forClass(Employee.class);
+        verify(employeeRepository).saveAndFlush(employeeCaptor.capture());
+        Employee savedEmployee = employeeCaptor.getValue();
+
+        assertEquals(savedEmployee.getId(), result.id());
+        assertEquals("Ana", savedEmployee.getName());
+        assertEquals("123", savedEmployee.getRegistrationNumber());
+        assertEquals(postId, savedEmployee.getPostId());
+    }
+
+    @Test
+    void createTranslatesConstraintViolationToRegistrationNumberAlreadyExists() {
+        UUID postId = UUID.randomUUID();
+        CreateEmployeeCommand command = new CreateEmployeeCommand(
+                "Ana",
+                "123",
+                "Developer",
+                postId);
+
+        when(postLookup.existsById(postId)).thenReturn(true);
+        when(employeeRepository.existsByRegistrationNumber("123")).thenReturn(false);
+        when(employeeRepository.saveAndFlush(any(Employee.class)))
+                .thenThrow(new DataIntegrityViolationException("duplicate registration number"));
+
+        assertThrows(
+                RegistrationNumberAlreadyExistsException.class,
+                () -> employeeService.create(command));
+    }
+
+    @Test
+    void createPropagatesUnexpectedPersistenceFailure() {
+        UUID postId = UUID.randomUUID();
+        CreateEmployeeCommand command = new CreateEmployeeCommand(
+                "Ana",
+                "123",
+                "Developer",
+                postId);
+        IllegalStateException persistenceFailure = new IllegalStateException("database unavailable");
+
+        when(postLookup.existsById(postId)).thenReturn(true);
+        when(employeeRepository.existsByRegistrationNumber("123")).thenReturn(false);
+        when(employeeRepository.saveAndFlush(any(Employee.class))).thenThrow(persistenceFailure);
+
+        IllegalStateException thrown = assertThrows(
+                IllegalStateException.class,
+                () -> employeeService.create(command));
+
+        assertSame(persistenceFailure, thrown);
     }
 
     @Test
     void createThrowsWhenPostDoesNotExist() {
         UUID postId = UUID.randomUUID();
-        CreateEmployeeRequest request = new CreateEmployeeRequest(
+        CreateEmployeeCommand command = new CreateEmployeeCommand(
                 "Ana",
                 "123",
                 "Developer",
@@ -73,15 +124,15 @@ class EmployeeServiceTest {
 
         when(postLookup.existsById(postId)).thenReturn(false);
 
-        assertThrows(PostNotFoundException.class, () -> employeeService.create(request));
+        assertThrows(PostNotFoundException.class, () -> employeeService.create(command));
         verify(employeeRepository, never()).existsByRegistrationNumber(any());
-        verify(employeeRepository, never()).save(any(Employee.class));
+        verify(employeeRepository, never()).saveAndFlush(any(Employee.class));
     }
 
     @Test
     void createThrowsWhenRegistrationNumberAlreadyExists() {
         UUID postId = UUID.randomUUID();
-        CreateEmployeeRequest request = new CreateEmployeeRequest(
+        CreateEmployeeCommand command = new CreateEmployeeCommand(
                 "Ana",
                 "123",
                 "Developer",
@@ -92,8 +143,8 @@ class EmployeeServiceTest {
 
         assertThrows(
                 RegistrationNumberAlreadyExistsException.class,
-                () -> employeeService.create(request));
-        verify(employeeRepository, never()).save(any(Employee.class));
+                () -> employeeService.create(command));
+        verify(employeeRepository, never()).saveAndFlush(any(Employee.class));
     }
 
     @Test
@@ -102,7 +153,7 @@ class EmployeeServiceTest {
         Employee employee = employee("123", UUID.randomUUID());
         when(employeeRepository.findById(employeeId)).thenReturn(Optional.of(employee));
 
-        assertSame(employee, employeeService.findById(employeeId));
+        assertEquals(employeeResult(employee), employeeService.findById(employeeId));
     }
 
     @Test
@@ -118,7 +169,7 @@ class EmployeeServiceTest {
         Employee employee = employee("123", UUID.randomUUID());
         when(employeeRepository.findByRegistrationNumber("123")).thenReturn(Optional.of(employee));
 
-        assertSame(employee, employeeService.findByRegistrationNumber("123"));
+        assertEquals(employeeResult(employee), employeeService.findByRegistrationNumber("123"));
     }
 
     @Test
@@ -137,7 +188,29 @@ class EmployeeServiceTest {
         when(postLookup.existsById(postId)).thenReturn(true);
         when(employeeRepository.findAllByPostId(postId)).thenReturn(List.of(employee));
 
-        assertEquals(List.of(employee), employeeService.findAllByPost(postId));
+        assertEquals(List.of(employeeResult(employee)), employeeService.findAllByPost(postId));
+    }
+
+    @Test
+    void findAllByPostReturnsMultipleMappedEmployees() {
+        UUID postId = UUID.randomUUID();
+        Employee first = employee("123", postId);
+        Employee second = employee("456", postId);
+        when(postLookup.existsById(postId)).thenReturn(true);
+        when(employeeRepository.findAllByPostId(postId)).thenReturn(List.of(first, second));
+
+        assertEquals(
+                List.of(employeeResult(first), employeeResult(second)),
+                employeeService.findAllByPost(postId));
+    }
+
+    @Test
+    void findAllByPostReturnsEmptyList() {
+        UUID postId = UUID.randomUUID();
+        when(postLookup.existsById(postId)).thenReturn(true);
+        when(employeeRepository.findAllByPostId(postId)).thenReturn(List.of());
+
+        assertEquals(List.of(), employeeService.findAllByPost(postId));
     }
 
     @Test
@@ -154,12 +227,13 @@ class EmployeeServiceTest {
         UUID employeeId = UUID.randomUUID();
         UUID oldPostId = UUID.randomUUID();
         UUID newPostId = UUID.randomUUID();
-        Employee employee = new Employee(
+        Employee employee = Employee.create(
                 "Ana",
                 "123",
                 "Developer",
-                oldPostId);
-        UpdateEmployeeRequest request = new UpdateEmployeeRequest(
+                oldPostId,
+                Instant.now());
+        UpdateEmployeeCommand command = new UpdateEmployeeCommand(
                 "Ana Silva",
                 "Lead Developer",
                 newPostId);
@@ -168,18 +242,18 @@ class EmployeeServiceTest {
         when(postLookup.existsById(newPostId)).thenReturn(true);
         when(employeeRepository.save(employee)).thenReturn(employee);
 
-        Employee updated = employeeService.update(employeeId, request);
+        UpdateEmployeeResult updated = employeeService.update(employeeId, command);
 
-        assertEquals("Ana Silva", updated.getName());
-        assertEquals("Lead Developer", updated.getPosition());
-        assertEquals(newPostId, updated.getPostId());
+        assertEquals("Ana Silva", updated.name());
+        assertEquals("Lead Developer", updated.position());
+        assertEquals(newPostId, updated.postId());
         verify(employeeRepository).save(employee);
     }
 
     @Test
     void updateThrowsWhenEmployeeDoesNotExist() {
         UUID employeeId = UUID.randomUUID();
-        UpdateEmployeeRequest request = new UpdateEmployeeRequest(
+        UpdateEmployeeCommand command = new UpdateEmployeeCommand(
                 "Ana Silva",
                 "Lead Developer",
                 UUID.randomUUID());
@@ -187,7 +261,7 @@ class EmployeeServiceTest {
 
         assertThrows(
                 EmployeeNotFoundException.class,
-                () -> employeeService.update(employeeId, request));
+                () -> employeeService.update(employeeId, command));
         verifyNoInteractions(postLookup);
         verify(employeeRepository, never()).save(any(Employee.class));
     }
@@ -198,7 +272,7 @@ class EmployeeServiceTest {
         UUID postId = UUID.randomUUID();
         UUID oldPostId = UUID.randomUUID();
         Employee employee = employee("123", oldPostId);
-        UpdateEmployeeRequest request = new UpdateEmployeeRequest(
+        UpdateEmployeeCommand command = new UpdateEmployeeCommand(
                 "Ana Silva",
                 "Lead Developer",
                 postId);
@@ -208,7 +282,7 @@ class EmployeeServiceTest {
 
         assertThrows(
                 PostNotFoundException.class,
-                () -> employeeService.update(employeeId, request));
+                () -> employeeService.update(employeeId, command));
         assertEquals("Ana", employee.getName());
         assertEquals("Developer", employee.getPosition());
         assertEquals(oldPostId, employee.getPostId());
@@ -216,13 +290,36 @@ class EmployeeServiceTest {
     }
 
     @Test
+    void updatePropagatesPersistenceFailure() {
+        UUID employeeId = UUID.randomUUID();
+        UUID postId = UUID.randomUUID();
+        Employee employee = employee("123", UUID.randomUUID());
+        UpdateEmployeeCommand command = new UpdateEmployeeCommand(
+                "Ana Silva",
+                "Lead Developer",
+                postId);
+        IllegalStateException persistenceFailure = new IllegalStateException("database unavailable");
+
+        when(employeeRepository.findById(employeeId)).thenReturn(Optional.of(employee));
+        when(postLookup.existsById(postId)).thenReturn(true);
+        when(employeeRepository.save(employee)).thenThrow(persistenceFailure);
+
+        IllegalStateException thrown = assertThrows(
+                IllegalStateException.class,
+                () -> employeeService.update(employeeId, command));
+
+        assertSame(persistenceFailure, thrown);
+    }
+
+    @Test
     void deactivateMarksEmployeeAsInactive() {
         UUID employeeId = UUID.randomUUID();
-        Employee employee = new Employee(
+        Employee employee = Employee.create(
                 "Ana",
                 "123",
                 "Dona da coteweb",
-                UUID.randomUUID());
+                UUID.randomUUID(),
+                Instant.now());
 
         when(employeeRepository.findById(employeeId)).thenReturn(Optional.of(employee));
         when(employeeRepository.save(employee)).thenReturn(employee);
@@ -244,11 +341,39 @@ class EmployeeServiceTest {
         verify(employeeRepository, never()).save(any(Employee.class));
     }
 
+    @Test
+    void deactivatePropagatesPersistenceFailure() {
+        UUID employeeId = UUID.randomUUID();
+        Employee employee = employee("123", UUID.randomUUID());
+        IllegalStateException persistenceFailure = new IllegalStateException("database unavailable");
+
+        when(employeeRepository.findById(employeeId)).thenReturn(Optional.of(employee));
+        when(employeeRepository.save(employee)).thenThrow(persistenceFailure);
+
+        IllegalStateException thrown = assertThrows(
+                IllegalStateException.class,
+                () -> employeeService.deactivate(employeeId));
+
+        assertSame(persistenceFailure, thrown);
+        assertFalse(employee.isActive());
+    }
+
     private Employee employee(String registrationNumber, UUID postId) {
-        return new Employee(
+        return Employee.create(
                 "Ana",
                 registrationNumber,
                 "Developer",
-                postId);
+                postId,
+                Instant.now());
+    }
+
+    private EmployeeResult employeeResult(Employee employee) {
+        return new EmployeeResult(
+                employee.getId(),
+                employee.getName(),
+                employee.getRegistrationNumber(),
+                employee.getPosition(),
+                employee.isActive(),
+                employee.getPostId());
     }
 }

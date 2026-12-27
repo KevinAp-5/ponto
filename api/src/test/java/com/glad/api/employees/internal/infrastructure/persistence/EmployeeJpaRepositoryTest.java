@@ -159,9 +159,26 @@ class EmployeeJpaRepositoryTest {
     private UUID postId() {
         UUID postId = UUID.randomUUID();
         entityManager.createNativeQuery(
-                        "INSERT INTO posts (id, name) VALUES (:id, :name)")
+                        """
+                        INSERT INTO posts (
+                            id,
+                            name,
+                            location,
+                            active,
+                            created_at,
+                            updated_at
+                        ) VALUES (
+                            :id,
+                            :name,
+                            :location,
+                            TRUE,
+                            CURRENT_TIMESTAMP,
+                            CURRENT_TIMESTAMP
+                        )
+                        """)
                 .setParameter("id", postId)
                 .setParameter("name", "Post")
+                .setParameter("location", "Location")
                 .executeUpdate();
         return postId;
     }

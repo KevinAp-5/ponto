@@ -28,6 +28,7 @@ import com.glad.api.employees.internal.application.command.UpdateEmployeeCommand
 import com.glad.api.employees.internal.application.exception.EmployeeNotFoundException;
 import com.glad.api.employees.internal.application.exception.PostNotFoundException;
 import com.glad.api.employees.internal.application.exception.RegistrationNumberAlreadyExistsException;
+import com.glad.api.employees.internal.application.impl.EmployeeServiceImpl;
 import com.glad.api.employees.internal.application.result.EmployeeCreatedResult;
 import com.glad.api.employees.internal.application.result.EmployeeResult;
 import com.glad.api.employees.internal.application.result.UpdateEmployeeResult;
@@ -45,7 +46,7 @@ class EmployeeServiceTest {
     private PostLookup postLookup;
 
     @InjectMocks
-    private EmployeeService employeeService;
+    private EmployeeServiceImpl employeeService;
 
     @Test
     void createSavesEmployeeForExistingPost() {

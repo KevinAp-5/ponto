@@ -26,6 +26,6 @@ public class EmployeeLookupImpl implements EmployeeLookup {
     @Transactional
     public Optional<EmployeeData> findById(UUID employeeId) {
         return employeeRepository.findById(employeeId)
-                .map(employee -> new EmployeeData(employee.getId(), employee.getPostId()));
+                .map(employee -> new EmployeeData(employee.getId(), employee.getPostId(), employee.isActive()));
     }
 }

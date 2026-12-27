@@ -1,6 +1,9 @@
 package com.glad.api.posts.internal.infrastructure.persistence;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -58,12 +61,27 @@ class PostRepositoryAdapterTest {
     }
 
     @Test
+    void findByIdReturnsEmptyWhenJpaRepositoryDoesNotFindPost() {
+        UUID id = UUID.randomUUID();
+        when(jpaRepository.findById(id)).thenReturn(Optional.empty());
+
+        assertTrue(adapter.findById(id).isEmpty());
+    }
+
+    @Test
     void findByNameMapsJpaEntityToDomain() {
         UUID id = UUID.randomUUID();
         when(jpaRepository.findByName("Main Post"))
                 .thenReturn(Optional.of(jpaEntity(id, true)));
 
         assertEquals(id, adapter.findByName("Main Post").orElseThrow().getId());
+    }
+
+    @Test
+    void findByNameReturnsEmptyWhenJpaRepositoryDoesNotFindPost() {
+        when(jpaRepository.findByName("Missing")).thenReturn(Optional.empty());
+
+        assertTrue(adapter.findByName("Missing").isEmpty());
     }
 
     @Test
@@ -74,8 +92,15 @@ class PostRepositoryAdapterTest {
 
         assertEquals(List.of(id), adapter.findAllByActiveTrue()
                 .stream()
-                .map(Post::getId)
+                .map(post -> post.getId())
                 .toList());
+    }
+
+    @Test
+    void findAllByActiveTrueReturnsEmptyList() {
+        when(jpaRepository.findAllByActiveTrue()).thenReturn(List.of());
+
+        assertTrue(adapter.findAllByActiveTrue().isEmpty());
     }
 
     @Test
@@ -84,6 +109,26 @@ class PostRepositoryAdapterTest {
         when(jpaRepository.existsById(id)).thenReturn(true);
 
         assertTrue(adapter.existsById(id));
+    }
+
+    @Test
+    void existsByIdReturnsFalseWhenJpaRepositoryDoesNotFindPost() {
+        UUID id = UUID.randomUUID();
+        when(jpaRepository.existsById(id)).thenReturn(false);
+
+        assertFalse(adapter.existsById(id));
+    }
+
+    @Test
+    void savePropagatesJpaFailure() {
+        RuntimeException failure = new RuntimeException("database unavailable");
+        when(jpaRepository.save(any(PostJpaEntity.class))).thenThrow(failure);
+
+        RuntimeException thrown = assertThrows(
+                RuntimeException.class,
+                () -> adapter.save(post(UUID.randomUUID(), true)));
+
+        assertSame(failure, thrown);
     }
 
     private Post post(UUID id, boolean active) {

@@ -57,6 +57,41 @@ class PostJpaRepositoryTest {
         assertFalse(repository.findByIdAndActiveTrue(inactiveId).isPresent());
     }
 
+    @Test
+    void findByNameReturnsEmptyWhenPostDoesNotExist() {
+        assertFalse(repository.findByName("Missing").isPresent());
+    }
+
+    @Test
+    void findByIdReturnsEmptyWhenPostDoesNotExist() {
+        assertFalse(repository.findById(UUID.randomUUID()).isPresent());
+    }
+
+    @Test
+    void findAllByActiveTrueReturnsEmptyList() {
+        assertTrue(repository.findAllByActiveTrue().isEmpty());
+    }
+
+    @Test
+    void saveUpdatesExistingPost() {
+        UUID id = UUID.randomUUID();
+        repository.saveAndFlush(entity(id, true));
+
+        PostJpaEntity updated = new PostJpaEntity(
+                id,
+                "Renamed Post",
+                "Building B",
+                false,
+                CREATED_AT,
+                UPDATED_AT);
+        repository.saveAndFlush(updated);
+
+        PostJpaEntity persisted = repository.findById(id).orElseThrow();
+        assertEquals("Renamed Post", persisted.getName());
+        assertEquals("Building B", persisted.getLocation());
+        assertFalse(persisted.isActive());
+    }
+
     private PostJpaEntity entity(UUID id, boolean active) {
         return new PostJpaEntity(
                 id,

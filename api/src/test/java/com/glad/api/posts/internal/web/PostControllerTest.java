@@ -1,5 +1,6 @@
 package com.glad.api.posts.internal.web;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -16,6 +17,7 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -57,6 +59,11 @@ class PostControllerTest {
                 .andExpect(header().string("Location", "/api/v1/post/" + id))
                 .andExpect(jsonPath("$.id").value(id.toString()))
                 .andExpect(jsonPath("$.name").value("Main Post"));
+
+        ArgumentCaptor<PostCommand> commandCaptor = ArgumentCaptor.forClass(PostCommand.class);
+        verify(postService).create(commandCaptor.capture());
+        assertEquals("Main Post", commandCaptor.getValue().name());
+        assertEquals("Building A", commandCaptor.getValue().location());
     }
 
     @Test
@@ -69,6 +76,14 @@ class PostControllerTest {
                                   "location": ""
                                 }
                                 """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void createRejectsMalformedJson() throws Exception {
+        mockMvc.perform(post("/api/v1/post")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":"))
                 .andExpect(status().isBadRequest());
     }
 
@@ -94,6 +109,12 @@ class PostControllerTest {
     }
 
     @Test
+    void findByIdRejectsInvalidUuid() throws Exception {
+        mockMvc.perform(get("/api/v1/post/not-a-uuid"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void findAllPostsReturnsPosts() throws Exception {
         UUID id = UUID.randomUUID();
         when(postService.findAllByActiveTrue())
@@ -102,6 +123,16 @@ class PostControllerTest {
         mockMvc.perform(get("/api/v1/post"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(id.toString()));
+    }
+
+    @Test
+    void findAllPostsReturnsEmptyList() throws Exception {
+        when(postService.findAllByActiveTrue()).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/v1/post"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$").isEmpty());
     }
 
     @Test
@@ -114,5 +145,25 @@ class PostControllerTest {
                 .andExpect(jsonPath("$").value(true));
 
         verify(postService).deactivate(id);
+    }
+
+    @Test
+    void deleteByIdReturnsFalseWhenPostIsAlreadyInactive() throws Exception {
+        UUID id = UUID.randomUUID();
+        when(postService.deactivate(id)).thenReturn(false);
+
+        mockMvc.perform(delete("/api/v1/post/{id}", id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").value(false));
+    }
+
+    @Test
+    void deleteByIdReturnsNotFound() throws Exception {
+        UUID id = UUID.randomUUID();
+        when(postService.deactivate(id)).thenThrow(new PostNotFoundException(id));
+
+        mockMvc.perform(delete("/api/v1/post/{id}", id))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
     }
 }

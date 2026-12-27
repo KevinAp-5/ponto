@@ -2,6 +2,7 @@ package com.glad.api.posts.internal.application.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -18,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.ArgumentCaptor;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.glad.api.posts.internal.application.command.PostCommand;
@@ -48,6 +50,18 @@ class PostServiceImplTest {
     }
 
     @Test
+    void createPropagatesPersistenceFailure() {
+        RuntimeException failure = new RuntimeException("database unavailable");
+        when(postRepository.save(any(Post.class))).thenThrow(failure);
+
+        RuntimeException thrown = assertThrows(
+                RuntimeException.class,
+                () -> postService.create(new PostCommand("Main Post", "Building A")));
+
+        assertSame(failure, thrown);
+    }
+
+    @Test
     void findByIdReturnsPost() {
         Post post = post(UUID.randomUUID(), true);
         when(postRepository.findById(post.getId())).thenReturn(Optional.of(post));
@@ -61,6 +75,15 @@ class PostServiceImplTest {
         when(postRepository.findById(id)).thenReturn(Optional.empty());
 
         assertThrows(PostNotFoundException.class, () -> postService.findById(id));
+    }
+
+    @Test
+    void deactivateThrowsWhenPostDoesNotExist() {
+        UUID id = UUID.randomUUID();
+        when(postRepository.findById(id)).thenReturn(Optional.empty());
+
+        assertThrows(PostNotFoundException.class, () -> postService.deactivate(id));
+        verify(postRepository, never()).save(any(Post.class));
     }
 
     @Test
@@ -104,8 +127,27 @@ class PostServiceImplTest {
 
         assertEquals(List.of(post.getId()), postService.findAllByActiveTrue()
                 .stream()
-                .map(PostResult::id)
+                .map(postResult -> postResult.id())
                 .toList());
+    }
+
+    @Test
+    void findAllByActiveTrueReturnsEmptyList() {
+        when(postRepository.findAllByActiveTrue()).thenReturn(List.of());
+
+        assertTrue(postService.findAllByActiveTrue().isEmpty());
+    }
+
+    @Test
+    void createMapsCommandFieldsToAggregate() {
+        ArgumentCaptor<Post> captor = ArgumentCaptor.forClass(Post.class);
+        when(postRepository.save(any(Post.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        postService.create(new PostCommand("Main Post", "Building A"));
+
+        verify(postRepository).save(captor.capture());
+        assertEquals("Main Post", captor.getValue().getName());
+        assertEquals("Building A", captor.getValue().getLocation());
     }
 
     private Post post(UUID id, boolean active) {

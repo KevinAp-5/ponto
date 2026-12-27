@@ -1,9 +1,11 @@
 package com.glad.api.posts.internal;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.glad.api.posts.PostData;
 import com.glad.api.posts.PostLookup;
@@ -13,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class PostLookupImpl implements PostLookup{
 
     private final PostRepository postRepository;
@@ -32,6 +35,14 @@ public class PostLookupImpl implements PostLookup{
     @Override
     public boolean existsById(UUID id) {
         return postRepository.existsById(id);
+    }
+
+    @Override
+    public List<PostData> findAllByActiveTrue() {
+        return postRepository.findAllByActiveTrue()
+            .stream()
+            .map(post -> new PostData(post.getId(), post.getName(), post.getLocation()))
+            .toList();
     }
 
 }

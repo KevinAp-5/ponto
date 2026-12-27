@@ -45,5 +45,4 @@ public class PostRepositoryAdapter implements PostRepository{
     public boolean existsById(UUID id) {
         return jpaRepository.existsById(id);
     }
-
 }

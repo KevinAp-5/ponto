@@ -13,7 +13,7 @@ import com.glad.api.employees.internal.application.EmployeeService;
 import com.glad.api.employees.internal.application.command.CreateEmployeeCommand;
 import com.glad.api.employees.internal.application.command.UpdateEmployeeCommand;
 import com.glad.api.employees.internal.application.exception.EmployeeNotFoundException;
-import com.glad.api.employees.internal.application.exception.PostNotFoundException;
+import com.glad.api.employees.internal.application.exception.EmployeePostNotFoundException;
 import com.glad.api.employees.internal.application.exception.RegistrationNumberAlreadyExistsException;
 import com.glad.api.employees.internal.application.mapper.ResultMapper;
 import com.glad.api.employees.internal.application.result.EmployeeCreatedResult;
@@ -94,7 +94,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     private void validatePost(UUID postId) {
         if (!postLookup.existsById(postId)) {
-            throw new PostNotFoundException(postId);
+            throw new EmployeePostNotFoundException(postId);
         }
     }
 

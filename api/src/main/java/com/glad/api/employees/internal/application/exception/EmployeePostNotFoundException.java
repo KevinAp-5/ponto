@@ -2,9 +2,10 @@ package com.glad.api.employees.internal.application.exception;
 
 import java.util.UUID;
 
-public class PostNotFoundException extends RuntimeException {
+public class EmployeePostNotFoundException extends RuntimeException {
 
-    public PostNotFoundException(UUID postId) {
+    public EmployeePostNotFoundException(UUID postId) {
         super("Post not found: " + postId);
     }
+
 }

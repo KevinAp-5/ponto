@@ -1,7 +1,7 @@
 package com.glad.api.employees.internal.web;
 
-import static org.mockito.ArgumentMatchers.any;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -28,8 +28,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.glad.api.employees.internal.application.EmployeeService;
 import com.glad.api.employees.internal.application.command.CreateEmployeeCommand;
 import com.glad.api.employees.internal.application.command.UpdateEmployeeCommand;
-import com.glad.api.employees.internal.application.exception.PostNotFoundException;
 import com.glad.api.employees.internal.application.exception.EmployeeNotFoundException;
+import com.glad.api.employees.internal.application.exception.EmployeePostNotFoundException;
 import com.glad.api.employees.internal.application.exception.RegistrationNumberAlreadyExistsException;
 import com.glad.api.employees.internal.application.result.EmployeeCreatedResult;
 import com.glad.api.employees.internal.application.result.EmployeeResult;
@@ -85,7 +85,7 @@ class EmployeeControllerTest {
     void createReturnsNotFoundWhenPostDoesNotExist() throws Exception {
         UUID postId = UUID.randomUUID();
         when(employeeService.create(any(CreateEmployeeCommand.class)))
-                .thenThrow(new PostNotFoundException(postId));
+                .thenThrow(new EmployeePostNotFoundException(postId));
 
         mockMvc.perform(post("/api/v1/employee")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -198,7 +198,7 @@ class EmployeeControllerTest {
     void findAllByPostReturnsNotFoundWhenPostDoesNotExist() throws Exception {
         UUID postId = UUID.randomUUID();
         when(employeeService.findAllByPost(postId))
-                .thenThrow(new PostNotFoundException(postId));
+                .thenThrow(new EmployeePostNotFoundException(postId));
 
         mockMvc.perform(get("/api/v1/employee/post/{postId}", postId))
                 .andExpect(status().isNotFound())
@@ -269,7 +269,7 @@ class EmployeeControllerTest {
         UUID employeeId = UUID.randomUUID();
         UUID postId = UUID.randomUUID();
         when(employeeService.update(any(UUID.class), any(UpdateEmployeeCommand.class)))
-                .thenThrow(new PostNotFoundException(postId));
+                .thenThrow(new EmployeePostNotFoundException(postId));
 
         mockMvc.perform(put("/api/v1/employee/{id}", employeeId)
                         .contentType(MediaType.APPLICATION_JSON)

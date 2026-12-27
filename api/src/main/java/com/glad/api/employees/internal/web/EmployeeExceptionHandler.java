@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.glad.api.employees.internal.application.exception.EmployeeNotFoundException;
-import com.glad.api.employees.internal.application.exception.PostNotFoundException;
+import com.glad.api.employees.internal.application.exception.EmployeePostNotFoundException;
 import com.glad.api.employees.internal.application.exception.RegistrationNumberAlreadyExistsException;
 
 @RestControllerAdvice
@@ -18,8 +18,8 @@ public class EmployeeExceptionHandler {
         return problem(HttpStatus.NOT_FOUND, exception.getMessage());
     }
 
-    @ExceptionHandler(PostNotFoundException.class)
-    public ResponseEntity<ProblemDetail> handlePostNotFound(PostNotFoundException exception) {
+    @ExceptionHandler(EmployeePostNotFoundException.class)
+    public ResponseEntity<ProblemDetail> handlePostNotFound(EmployeePostNotFoundException exception) {
         return problem(HttpStatus.NOT_FOUND, exception.getMessage());
     }
 

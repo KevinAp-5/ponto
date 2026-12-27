@@ -26,7 +26,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import com.glad.api.employees.internal.application.command.CreateEmployeeCommand;
 import com.glad.api.employees.internal.application.command.UpdateEmployeeCommand;
 import com.glad.api.employees.internal.application.exception.EmployeeNotFoundException;
-import com.glad.api.employees.internal.application.exception.PostNotFoundException;
+import com.glad.api.employees.internal.application.exception.EmployeePostNotFoundException;
 import com.glad.api.employees.internal.application.exception.RegistrationNumberAlreadyExistsException;
 import com.glad.api.employees.internal.application.impl.EmployeeServiceImpl;
 import com.glad.api.employees.internal.application.result.EmployeeCreatedResult;
@@ -125,7 +125,7 @@ class EmployeeServiceTest {
 
         when(postLookup.existsById(postId)).thenReturn(false);
 
-        assertThrows(PostNotFoundException.class, () -> employeeService.create(command));
+        assertThrows(EmployeePostNotFoundException.class, () -> employeeService.create(command));
         verify(employeeRepository, never()).existsByRegistrationNumber(any());
         verify(employeeRepository, never()).saveAndFlush(any(Employee.class));
     }
@@ -219,7 +219,7 @@ class EmployeeServiceTest {
         UUID postId = UUID.randomUUID();
         when(postLookup.existsById(postId)).thenReturn(false);
 
-        assertThrows(PostNotFoundException.class, () -> employeeService.findAllByPost(postId));
+        assertThrows(EmployeePostNotFoundException.class, () -> employeeService.findAllByPost(postId));
         verify(employeeRepository, never()).findAllByPostId(postId);
     }
 
@@ -282,7 +282,7 @@ class EmployeeServiceTest {
         when(postLookup.existsById(postId)).thenReturn(false);
 
         assertThrows(
-                PostNotFoundException.class,
+                EmployeePostNotFoundException.class,
                 () -> employeeService.update(employeeId, command));
         assertEquals("Ana", employee.getName());
         assertEquals("Developer", employee.getPosition());

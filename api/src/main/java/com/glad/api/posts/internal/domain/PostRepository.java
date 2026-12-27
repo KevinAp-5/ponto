@@ -1,19 +1,18 @@
 package com.glad.api.posts.internal.domain;
 
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
-import org.springframework.stereotype.Repository;
-
-@Repository
 public interface PostRepository {
 
-    Post findById(UUID id);
+    Optional<Post> findById(UUID id);
 
     Post save(Post post);
 
-    Post findByName(String name);
+    Optional<Post> findByName(String name);
 
-    Post update(Post post);
+    List<Post> findAllByActiveTrue();
 
-    Post findAllByActiveTrue();
+    boolean existsById(UUID id);
 }

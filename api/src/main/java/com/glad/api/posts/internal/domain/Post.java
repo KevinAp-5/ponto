@@ -21,13 +21,14 @@ public class Post {
             UUID id,
             String name,
             String location,
+            boolean active,
             Instant createdAt,
             Instant updatedAt
         ) {
-        this.id = UUID.randomUUID();
+        this.id = id;
         this.name = name;
         this.location = location;
-        this.active = true;
+        this.active = active;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -36,12 +37,13 @@ public class Post {
         return active;
     }
 
-    public static Post create(UUID id, String name, String location) {
-        return new Post(id, name, location, Instant.now(), Instant.now());
+    public static Post create(String name, String location) {
+        return new Post(UUID.randomUUID(), name, location, true, Instant.now(), Instant.now());
     }
 
-    public static Post restore (UUID id, String name, String location, Instant createdAt, Instant updatedAt) {
-        return new Post(id, name, location, createdAt, updatedAt);
+    public static Post restore (UUID id, String name, String location, boolean active, Instant createdAt, Instant updatedAt) {
+        Post post = new Post(id, name, location, active, createdAt, updatedAt);
+        return post;
     }
 
     public UUID getId() {

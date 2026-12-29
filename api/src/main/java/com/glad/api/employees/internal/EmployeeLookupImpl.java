@@ -1,5 +1,6 @@
 package com.glad.api.employees.internal;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -27,5 +28,12 @@ public class EmployeeLookupImpl implements EmployeeLookup {
     public Optional<EmployeeData> findById(UUID employeeId) {
         return employeeRepository.findById(employeeId)
                 .map(employee -> new EmployeeData(employee.getId(), employee.getPostId(), employee.isActive()));
+    }
+
+    @Override
+    public List<EmployeeData> findAllByPostIdAndActiveTrue(UUID postId) {
+        return employeeRepository.findAllByPostIdAndActiveTrue(postId).stream()
+                .map(employee -> new EmployeeData(employee.getId(), employee.getPostId(), employee.isActive()))
+                .toList();
     }
 }

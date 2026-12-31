@@ -22,6 +22,7 @@ import com.glad.api.auth.internal.application.result.CreateUserAccountResult;
 import com.glad.api.auth.internal.domain.UserAccount;
 import com.glad.api.auth.internal.domain.UserAccountRepository;
 import com.glad.api.auth.internal.domain.UserRole;
+import com.glad.api.auth.internal.domain.UsernameConflictException;
 
 @ExtendWith(MockitoExtension.class)
 class CreateUserAccountServiceTest {
@@ -77,5 +78,23 @@ class CreateUserAccountServiceTest {
                 () -> createUserAccountService.create(command));
         verify(passwordHasher, never()).hash(any());
         verify(userAccountRepository, never()).save(any(UserAccount.class));
+    }
+
+    @Test
+    void createTranslatesConcurrentUsernameConflict() {
+        CreateUserAccountCommand command = new CreateUserAccountCommand(
+                "Inspector",
+                "secret",
+                UserRole.INSPETOR,
+                UUID.randomUUID());
+
+        when(userAccountRepository.existsByUsername("inspector")).thenReturn(false);
+        when(passwordHasher.hash("secret")).thenReturn("hashed-secret");
+        when(userAccountRepository.save(any(UserAccount.class)))
+                .thenThrow(new UsernameConflictException("inspector"));
+
+        assertThrows(
+                UsernameAlreadyExistsException.class,
+                () -> createUserAccountService.create(command));
     }
 }

@@ -14,6 +14,7 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -21,6 +22,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.glad.api.auth.internal.domain.UserAccount;
 import com.glad.api.auth.internal.domain.UserRole;
+import com.glad.api.auth.internal.domain.UsernameConflictException;
 
 @ExtendWith(MockitoExtension.class)
 class UserAccountRepositoryAdapterTest {
@@ -53,6 +55,30 @@ class UserAccountRepositoryAdapterTest {
 
         RuntimeException thrown = assertThrows(
                 RuntimeException.class,
+                () -> adapter.save(account(UUID.randomUUID(), true)));
+
+        assertSame(failure, thrown);
+    }
+
+    @Test
+    void saveTranslatesUsernameConstraintViolation() {
+        DataIntegrityViolationException failure = new DataIntegrityViolationException(
+                "constraint uk_user_account_username violated");
+        when(jpaRepository.saveAndFlush(any(UserAccountJpaEntity.class))).thenThrow(failure);
+
+        assertThrows(
+                UsernameConflictException.class,
+                () -> adapter.save(account(UUID.randomUUID(), true)));
+    }
+
+    @Test
+    void savePropagatesOtherIntegrityViolation() {
+        DataIntegrityViolationException failure = new DataIntegrityViolationException(
+                "constraint fk_user_account_post violated");
+        when(jpaRepository.saveAndFlush(any(UserAccountJpaEntity.class))).thenThrow(failure);
+
+        DataIntegrityViolationException thrown = assertThrows(
+                DataIntegrityViolationException.class,
                 () -> adapter.save(account(UUID.randomUUID(), true)));
 
         assertSame(failure, thrown);

@@ -12,6 +12,7 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.test.context.TestPropertySource;
 
@@ -33,6 +34,9 @@ class UserAccountRepositoryAdapterJpaTest {
 
     @Autowired
     private UserAccountJpaRepository jpaRepository;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Test
     void saveFlushesVersionAndReturnsPersistedVersion() {
@@ -92,5 +96,28 @@ class UserAccountRepositoryAdapterJpaTest {
         UserAccount persisted = adapter.findById(current.getId()).orElseThrow();
         assertEquals("new-hash", persisted.getPasswordHash());
         assertEquals(1L, persisted.getVersion());
+    }
+
+    @Test
+    void duplicateUsernameConstraintIsTranslatedToUsernameConflict() {
+        jdbcTemplate.execute(
+                "ALTER TABLE user_account ADD CONSTRAINT "
+                        + "uk_user_account_username UNIQUE(username)");
+        UserAccount first = adapter.save(UserAccount.create(
+                "inspector",
+                UserRole.INSPETOR,
+                UUID.randomUUID(),
+                "hash"));
+        assertNotNull(first.getVersion());
+
+        UserAccount duplicate = UserAccount.create(
+                "inspector",
+                UserRole.INSPETOR,
+                UUID.randomUUID(),
+                "hash");
+
+        assertThrows(
+                com.glad.api.auth.internal.domain.UsernameConflictException.class,
+                () -> adapter.save(duplicate));
     }
 }

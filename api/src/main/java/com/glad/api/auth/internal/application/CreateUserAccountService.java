@@ -9,6 +9,7 @@ import com.glad.api.auth.internal.application.result.CreateUserAccountResult;
 import com.glad.api.auth.internal.domain.UserAccount;
 import com.glad.api.auth.internal.domain.UserAccountRepository;
 import com.glad.api.auth.internal.domain.UsernameNormalizer;
+import com.glad.api.auth.internal.domain.UsernameConflictException;
 
 import lombok.RequiredArgsConstructor;
 
@@ -35,7 +36,12 @@ public class CreateUserAccountService {
                 command.postId(),
                 passwordHash);
 
-        UserAccount saved = userAccountRepository.save(userAccount);
+        UserAccount saved;
+        try {
+            saved = userAccountRepository.save(userAccount);
+        } catch (UsernameConflictException exception) {
+            throw new UsernameAlreadyExistsException(normalizedUsername);
+        }
         return new CreateUserAccountResult(
                 saved.getId(),
                 saved.getUsername(),

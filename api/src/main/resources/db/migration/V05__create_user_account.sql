@@ -11,4 +11,4 @@ CREATE TABLE user_account (
 );
 
 CREATE UNIQUE INDEX uk_user_account_username
-    ON user_account (LOWER(username));
+    ON user_account (username);

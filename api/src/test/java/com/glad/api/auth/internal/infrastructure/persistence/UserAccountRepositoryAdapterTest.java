@@ -34,14 +34,14 @@ class UserAccountRepositoryAdapterTest {
     @Test
     void saveMapsAggregateToJpaEntityAndReturnsDomain() {
         UserAccount account = account(UUID.randomUUID(), true);
-        when(jpaRepository.save(any(UserAccountJpaEntity.class)))
+        when(jpaRepository.saveAndFlush(any(UserAccountJpaEntity.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         UserAccount saved = adapter.save(account);
 
         ArgumentCaptor<UserAccountJpaEntity> captor =
                 ArgumentCaptor.forClass(UserAccountJpaEntity.class);
-        verify(jpaRepository).save(captor.capture());
+        verify(jpaRepository).saveAndFlush(captor.capture());
         assertEntity(account, captor.getValue());
         assertAccount(account, saved);
     }
@@ -49,7 +49,7 @@ class UserAccountRepositoryAdapterTest {
     @Test
     void savePropagatesJpaFailure() {
         RuntimeException failure = new RuntimeException("database unavailable");
-        when(jpaRepository.save(any(UserAccountJpaEntity.class))).thenThrow(failure);
+        when(jpaRepository.saveAndFlush(any(UserAccountJpaEntity.class))).thenThrow(failure);
 
         RuntimeException thrown = assertThrows(
                 RuntimeException.class,

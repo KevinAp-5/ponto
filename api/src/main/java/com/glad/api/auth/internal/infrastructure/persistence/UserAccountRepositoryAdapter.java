@@ -19,7 +19,7 @@ public class UserAccountRepositoryAdapter implements UserAccountRepository {
 
     @Override
     public UserAccount save(UserAccount userAccount) {
-        UserAccountJpaEntity entity = jpaRepository.save(
+        UserAccountJpaEntity entity = jpaRepository.saveAndFlush(
                 UserAccountJpaMapper.toEntity(userAccount));
         return UserAccountJpaMapper.toDomain(entity);
     }

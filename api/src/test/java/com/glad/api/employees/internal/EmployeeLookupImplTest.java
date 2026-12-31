@@ -43,7 +43,7 @@ class EmployeeLookupImplTest {
         Optional<EmployeeData> result = lookup.findById(employeeId);
 
         assertTrue(result.isPresent());
-        assertEquals(new EmployeeData(employeeId, postId), result.orElseThrow());
+        assertEquals(new EmployeeData(employeeId, postId, true), result.orElseThrow());
         verify(employeeRepository).findById(employeeId);
     }
 

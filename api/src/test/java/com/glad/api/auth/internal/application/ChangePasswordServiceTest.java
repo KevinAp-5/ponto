@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -88,6 +89,28 @@ class ChangePasswordServiceTest {
                 () -> changePasswordService.change(command));
         verify(passwordHasher, never()).matches(any(), any());
         verify(userAccountRepository, never()).save(any(UserAccount.class));
+    }
+
+    @Test
+    void changePropagatesPersistenceFailure() {
+        UUID userId = UUID.randomUUID();
+        UserAccount account = account(userId);
+        ChangePasswordCommand command = new ChangePasswordCommand(
+                userId,
+                "current",
+                "new");
+        RuntimeException failure = new RuntimeException("database unavailable");
+
+        when(userAccountRepository.findById(userId)).thenReturn(Optional.of(account));
+        when(passwordHasher.matches("current", "old-hash")).thenReturn(true);
+        when(passwordHasher.hash("new")).thenReturn("new-hash");
+        doThrow(failure).when(userAccountRepository).save(account);
+
+        RuntimeException thrown = assertThrows(
+                RuntimeException.class,
+                () -> changePasswordService.change(command));
+
+        assertEquals(failure, thrown);
     }
 
     private UserAccount account(UUID id) {

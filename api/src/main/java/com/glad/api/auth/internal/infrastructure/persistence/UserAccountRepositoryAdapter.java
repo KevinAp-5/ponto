@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import com.glad.api.auth.internal.domain.UserAccount;
 import com.glad.api.auth.internal.domain.UserAccountRepository;
+import com.glad.api.auth.internal.domain.UsernameNormalizer;
 
 import lombok.RequiredArgsConstructor;
 
@@ -31,14 +32,14 @@ public class UserAccountRepositoryAdapter implements UserAccountRepository {
 
     @Override
     public Optional<UserAccount> findByUsername(String username) {
-        String normalizedUsername = UserAccount.normalizeUsername(username);
+        String normalizedUsername = UsernameNormalizer.normalize(username);
         return jpaRepository.findByUsernameIgnoreCase(normalizedUsername)
                 .map(UserAccountJpaMapper::toDomain);
     }
 
     @Override
     public boolean existsByUsername(String username) {
-        String normalizedUsername = UserAccount.normalizeUsername(username);
+        String normalizedUsername = UsernameNormalizer.normalize(username);
         return jpaRepository.existsByUsernameIgnoreCase(normalizedUsername);
     }
 }

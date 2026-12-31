@@ -1,7 +1,6 @@
 package com.glad.api.auth.internal.domain;
 
 import java.util.UUID;
-import java.util.Locale;
 
 public class UserAccount {
 
@@ -32,7 +31,7 @@ public class UserAccount {
             throw new IllegalArgumentException("Post ID cannot be null for non-admin users");
         }
         this.id = id;
-        this.username = normalizeUsername(username);
+        this.username = username;
         this.role = role;
         this.postId = postId;
         this.active = active;
@@ -49,13 +48,6 @@ public class UserAccount {
     public static UserAccount restore(UUID id, String username, UserRole role, UUID postId, boolean active,
             boolean requiresPasswordChange, String passwordHash) {
         return new UserAccount(id, username, role, postId, active, requiresPasswordChange, passwordHash);
-    }
-
-    public static String normalizeUsername(String username) {
-        if (username == null || username.isBlank()) {
-            throw new IllegalArgumentException("Username cannot be null or blank");
-        }
-        return username.trim().toLowerCase(Locale.ROOT);
     }
 
     public void changePassword(String passwordHash) {

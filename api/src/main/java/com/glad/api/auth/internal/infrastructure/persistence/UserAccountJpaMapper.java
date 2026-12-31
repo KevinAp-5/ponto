@@ -15,7 +15,8 @@ final class UserAccountJpaMapper {
                 userAccount.getPostId(),
                 userAccount.isActive(),
                 userAccount.isRequiresPasswordChange(),
-                userAccount.getPasswordHash());
+                userAccount.getPasswordHash(),
+                userAccount.getVersion());
     }
 
     static UserAccount toDomain(UserAccountJpaEntity entity) {
@@ -26,6 +27,7 @@ final class UserAccountJpaMapper {
                 entity.getPostId(),
                 entity.isActive(),
                 entity.isRequiresPasswordChange(),
-                entity.getPasswordHash());
+                entity.getPasswordHash(),
+                entity.getVersion());
     }
 }

@@ -25,7 +25,8 @@ class UserAccountJpaMapperTest {
                 postId,
                 false,
                 true,
-                "hash");
+                "hash",
+                7L);
 
         UserAccountJpaEntity entity = UserAccountJpaMapper.toEntity(account);
 
@@ -36,6 +37,7 @@ class UserAccountJpaMapperTest {
         assertFalse(entity.isActive());
         assertTrue(entity.isRequiresPasswordChange());
         assertEquals("hash", entity.getPasswordHash());
+        assertEquals(7L, entity.getVersion());
     }
 
     @Test
@@ -48,7 +50,8 @@ class UserAccountJpaMapperTest {
                 null,
                 true,
                 false,
-                "hash");
+                "hash",
+                7L);
 
         UserAccount account = UserAccountJpaMapper.toDomain(entity);
 
@@ -59,5 +62,6 @@ class UserAccountJpaMapperTest {
         assertTrue(account.isActive());
         assertFalse(account.isRequiresPasswordChange());
         assertEquals("hash", account.getPasswordHash());
+        assertEquals(7L, account.getVersion());
     }
 }

@@ -11,9 +11,10 @@ public class UserAccount {
     private boolean active;
     private boolean requiresPasswordChange;
     private String passwordHash;
+    private final Long version;
 
     private UserAccount(UUID id, String username, UserRole role, UUID postId, boolean active,
-            boolean requiresPasswordChange, String passwordHash) {
+            boolean requiresPasswordChange, String passwordHash, Long version) {
 
         if (id == null) {
             throw new IllegalArgumentException("User ID cannot be null");
@@ -37,17 +38,18 @@ public class UserAccount {
         this.active = active;
         this.requiresPasswordChange = requiresPasswordChange;
         this.passwordHash = passwordHash;
+        this.version = version;
     }
 
     public static UserAccount create(String username, UserRole role, UUID postId, String passwordHash) {
         UUID id = UUID.randomUUID();
         boolean changePassword = true;
-        return new UserAccount(id, username, role, postId, true, changePassword, passwordHash);
+        return new UserAccount(id, username, role, postId, true, changePassword, passwordHash, null);
     }
 
     public static UserAccount restore(UUID id, String username, UserRole role, UUID postId, boolean active,
-            boolean requiresPasswordChange, String passwordHash) {
-        return new UserAccount(id, username, role, postId, active, requiresPasswordChange, passwordHash);
+            boolean requiresPasswordChange, String passwordHash, Long version) {
+        return new UserAccount(id, username, role, postId, active, requiresPasswordChange, passwordHash, version);
     }
 
     public void changePassword(String passwordHash) {
@@ -113,5 +115,9 @@ public class UserAccount {
 
     public String getPasswordHash() {
         return passwordHash;
+    }
+
+    public Long getVersion() {
+        return version;
     }
 }

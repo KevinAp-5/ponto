@@ -32,6 +32,7 @@ class UserAccountTest {
         assertTrue(account.isActive());
         assertTrue(account.isRequiresPasswordChange());
         assertEquals(PASSWORD_HASH, account.getPasswordHash());
+        assertNull(account.getVersion());
     }
 
     @Test
@@ -102,7 +103,8 @@ class UserAccountTest {
                 postId,
                 false,
                 false,
-                "persisted-hash");
+                "persisted-hash",
+                7L);
 
         assertEquals(id, account.getId());
         assertEquals("inspector", account.getUsername());
@@ -111,6 +113,7 @@ class UserAccountTest {
         assertFalse(account.isActive());
         assertFalse(account.isRequiresPasswordChange());
         assertEquals("persisted-hash", account.getPasswordHash());
+        assertEquals(7L, account.getVersion());
     }
 
     @Test
@@ -124,7 +127,8 @@ class UserAccountTest {
                         null,
                         true,
                         false,
-                        PASSWORD_HASH));
+                        PASSWORD_HASH,
+                        0L));
     }
 
     @Test
@@ -138,7 +142,8 @@ class UserAccountTest {
                         UUID.randomUUID(),
                         true,
                         false,
-                        PASSWORD_HASH));
+                        PASSWORD_HASH,
+                        0L));
     }
 
     @Test
@@ -152,7 +157,8 @@ class UserAccountTest {
                         UUID.randomUUID(),
                         true,
                         false,
-                        PASSWORD_HASH));
+                        PASSWORD_HASH,
+                        0L));
     }
 
     @Test
@@ -166,7 +172,8 @@ class UserAccountTest {
                         UUID.randomUUID(),
                         true,
                         false,
-                        " "));
+                        " ",
+                        0L));
     }
 
     @Test
@@ -324,6 +331,7 @@ class UserAccountTest {
                 postId,
                 true,
                 false,
-                PASSWORD_HASH);
+                PASSWORD_HASH,
+                0L);
     }
 }

@@ -10,6 +10,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 @Entity
 @Table(name = "user_account")
@@ -38,6 +39,10 @@ public class UserAccountJpaEntity {
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version;
+
     protected UserAccountJpaEntity() {
     }
 
@@ -48,7 +53,8 @@ public class UserAccountJpaEntity {
             UUID postId,
             boolean active,
             boolean requiresPasswordChange,
-            String passwordHash) {
+            String passwordHash,
+            Long version) {
 
         this.id = id;
         this.username = username;
@@ -57,6 +63,7 @@ public class UserAccountJpaEntity {
         this.active = active;
         this.requiresPasswordChange = requiresPasswordChange;
         this.passwordHash = passwordHash;
+        this.version = version;
     }
 
     public UUID getId() {
@@ -85,5 +92,9 @@ public class UserAccountJpaEntity {
 
     public String getPasswordHash() {
         return passwordHash;
+    }
+
+    public Long getVersion() {
+        return version;
     }
 }

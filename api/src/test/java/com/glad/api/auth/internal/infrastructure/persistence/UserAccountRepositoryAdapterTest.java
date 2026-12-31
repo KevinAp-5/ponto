@@ -120,7 +120,8 @@ class UserAccountRepositoryAdapterTest {
                 postId,
                 active,
                 true,
-                "hash");
+                "hash",
+                0L);
     }
 
     private UserAccountJpaEntity jpaEntity(UUID id, UUID postId, boolean active) {
@@ -131,7 +132,8 @@ class UserAccountRepositoryAdapterTest {
                 postId,
                 active,
                 true,
-                "hash");
+                "hash",
+                0L);
     }
 
     private void assertEntity(UserAccount account, UserAccountJpaEntity entity) {
@@ -142,6 +144,7 @@ class UserAccountRepositoryAdapterTest {
         assertEquals(account.isActive(), entity.isActive());
         assertEquals(account.isRequiresPasswordChange(), entity.isRequiresPasswordChange());
         assertEquals(account.getPasswordHash(), entity.getPasswordHash());
+        assertEquals(account.getVersion(), entity.getVersion());
     }
 
     private void assertAccount(UserAccount expected, UserAccount actual) {
@@ -152,5 +155,6 @@ class UserAccountRepositoryAdapterTest {
         assertEquals(expected.isActive(), actual.isActive());
         assertEquals(expected.isRequiresPasswordChange(), actual.isRequiresPasswordChange());
         assertEquals(expected.getPasswordHash(), actual.getPasswordHash());
+        assertEquals(expected.getVersion(), actual.getVersion());
     }
 }

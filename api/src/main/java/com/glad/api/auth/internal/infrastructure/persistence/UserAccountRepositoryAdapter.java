@@ -1,16 +1,17 @@
 package com.glad.api.auth.internal.infrastructure.persistence;
 
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.Locale;
 
+import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 
 import com.glad.api.auth.internal.domain.UserAccount;
 import com.glad.api.auth.internal.domain.UserAccountRepository;
-import com.glad.api.auth.internal.domain.UsernameNormalizer;
 import com.glad.api.auth.internal.domain.UsernameConflictException;
+import com.glad.api.auth.internal.domain.UsernameNormalizer;
 
 import lombok.RequiredArgsConstructor;
 
@@ -56,6 +57,10 @@ public class UserAccountRepositoryAdapter implements UserAccountRepository {
     private boolean hasConstraint(Throwable exception, String constraintName) {
         Throwable current = exception;
         while (current != null) {
+            if (current instanceof ConstraintViolationException violation
+                    && constraintName.equalsIgnoreCase(violation.getConstraintName())) {
+                return true;
+            }
             if (current.getMessage() != null
                     && current.getMessage().toLowerCase(Locale.ROOT)
                             .contains(constraintName.toLowerCase(Locale.ROOT))) {

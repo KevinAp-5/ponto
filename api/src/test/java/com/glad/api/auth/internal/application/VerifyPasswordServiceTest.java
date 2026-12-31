@@ -15,7 +15,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.glad.api.auth.internal.domain.UserAccount;
 import com.glad.api.auth.internal.domain.UserAccountRepository;
-import com.glad.api.auth.internal.domain.UserAccount;
 import com.glad.api.auth.internal.domain.UserRole;
 
 @ExtendWith(MockitoExtension.class)

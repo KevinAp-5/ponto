@@ -33,9 +33,6 @@ class UserAccountRepositoryAdapterJpaTest {
     private UserAccountRepositoryAdapter adapter;
 
     @Autowired
-    private UserAccountJpaRepository jpaRepository;
-
-    @Autowired
     private JdbcTemplate jdbcTemplate;
 
     @Test

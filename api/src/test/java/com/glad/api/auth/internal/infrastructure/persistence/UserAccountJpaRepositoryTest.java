@@ -1,9 +1,9 @@
 package com.glad.api.auth.internal.infrastructure.persistence;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.UUID;
 
@@ -19,8 +19,7 @@ import com.glad.api.auth.internal.domain.UserRole;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
-import jakarta.persistence.LockModeType;
-import jakarta.persistence.RollbackException;
+import jakarta.persistence.OptimisticLockException;
 
 @DataJpaTest
 @EntityScan(basePackageClasses = UserAccountJpaEntity.class)
@@ -93,20 +92,17 @@ class UserAccountJpaRepositoryTest {
                 staleSession.find(UserAccountJpaEntity.class, id);
         assertEquals(firstOperation.getVersion(), staleOperation.getVersion());
 
-        UserAccountJpaEntity passwordUpdate = entity(
-                id,
-                firstOperation.isActive(),
-                "new-hash",
-                firstOperation.getVersion());
-        firstSession.merge(passwordUpdate);
+        firstSession.detach(firstOperation);
+        firstSession.merge(entity(id, false, "hash", 0L));
         firstSession.getTransaction().commit();
 
-        staleSession.lock(
-                staleOperation,
-                LockModeType.OPTIMISTIC_FORCE_INCREMENT);
         assertThrows(
-                RollbackException.class,
-                () -> staleSession.getTransaction().commit());
+                OptimisticLockException.class,
+                () -> {
+                    staleSession.detach(staleOperation);
+                    staleSession.merge(entity(id, true, "new-hash", 0L));
+                });
+        staleSession.getTransaction().rollback();
 
         firstSession.close();
         staleSession.close();
@@ -114,8 +110,8 @@ class UserAccountJpaRepositoryTest {
         EntityManager readSession = entityManagerFactory.createEntityManager();
         UserAccountJpaEntity persisted =
                 readSession.find(UserAccountJpaEntity.class, id);
-        assertTrue(persisted.isActive());
-        assertEquals("new-hash", persisted.getPasswordHash());
+        assertFalse(persisted.isActive());
+        assertEquals("hash", persisted.getPasswordHash());
         assertEquals(1L, persisted.getVersion());
         readSession.close();
     }

@@ -58,6 +58,27 @@ public class UserAccount {
         this.requiresPasswordChange = false;
     }
 
+    public void changeRole(UserRole newRole) {
+        if (newRole == null) {
+            throw new IllegalArgumentException("User role cannot be null");
+        }
+        if (!UserRole.ADMIN.equals(newRole) && this.postId == null) {
+            throw new IllegalArgumentException("Post ID cannot be null for non-admin users");
+        }
+        this.role = newRole;
+    }
+
+    public void changePost(UUID newPostId) {
+        if (!UserRole.ADMIN.equals(this.role) && newPostId == null) {
+            throw new IllegalArgumentException("Post ID cannot be null for non-admin users");
+        }
+        this.postId = newPostId;
+    }
+
+    public void changePostId(UUID postId) {
+        changePost(postId);
+    }
+
     public void deactivate() {
         this.active = false;
     }
